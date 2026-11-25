@@ -371,12 +371,12 @@ impl App {
             "linux" if !std::path::Path::new(VIDEO_DEV).exists() => {
                 return Err(format!("{VIDEO_DEV} missing: sudo modprobe v4l2loopback exclusive_caps=1 card_label=\"OpenEOS\" video_nr=10 (or install: {})", install_hint()));
             }
-            "linux" => vec!["-vf", "format=yuv420p", "-f", "v4l2", VIDEO_DEV],
+            "linux" => vec!["-fps_mode", "passthrough", "-vf", "format=yuv420p", "-f", "v4l2", VIDEO_DEV],
             "macos" => vec!["-fps_mode", "vfr", "-q:v", "5", "-f", "mjpeg", MAC_FEED],
             _ => return Err("Webcam output works on Linux and macOS; live view and capture work wherever gphoto2 does".into()),
         };
         let mut child = Command::new("ffmpeg")
-            .args(["-hide_banner", "-loglevel", "error", "-use_wallclock_as_timestamps", "1", "-f", "mjpeg", "-fflags", "nobuffer", "-flags", "low_delay", "-threads", "1", "-i", "-"])
+            .args(["-hide_banner", "-loglevel", "error", "-use_wallclock_as_timestamps", "1", "-f", "mjpeg", "-framerate", "30", "-fflags", "nobuffer", "-flags", "low_delay", "-threads", "1", "-i", "-"])
             .args(output)
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
